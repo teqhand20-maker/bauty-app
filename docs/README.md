@@ -13,6 +13,7 @@ On-demand beauty and salon services marketplace (India). This folder holds the a
 | 07 | [Integrations, async processing and real-time](07-integrations-async-realtime.md) | Vendors, job queue and outbox, WebSockets, notifications. |
 | 08 | [Infrastructure, security and operations](08-infrastructure-and-operations.md) | AWS layout, environments, CI/CD, observability, backup and DR, data protection. |
 | 09 | [Non-functional requirements and MVP plan](09-nfr-and-mvp-plan.md) | Targets, phases, MVP scope, open business decisions. |
+| 10 | [Development plan](10-development-plan.md) | Team, repo layout, branching, sprints, estimates and capacity, dependencies, testing, risks. |
 
 ## Status
 

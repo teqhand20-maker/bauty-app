@@ -198,8 +198,8 @@ The platform runs in a single AWS region, **ap-south-1 (Mumbai)**, across three 
 
 ## 11. DevOps and deployment
 
-- A trunk-based workflow with PR checks: lint, type-check, unit tests, integration tests against Postgres in Docker, SAST, dependency audit, image scan.
-- Merging to `main` deploys to staging automatically. Production deploys from a release tag after manual approval.
+- Short-lived feature branches with PR checks: lint, type-check, unit tests, integration tests against Postgres in Docker, SAST, dependency audit, image scan.
+- Merging to `dev` deploys to the dev environment. Merging to `main` deploys to staging. Production deploys from a release tag after manual approval. Detail: [10 §4](10-development-plan.md).
 - ECS rolling deployments with the circuit breaker, which rolls back automatically on failed health checks.
 - Database migrations are a separate pipeline step that runs before deploy and follows expand-then-contract.
 - Mobile: EAS Build for store builds, EAS Update channels for JS-only fixes. The API enforces a minimum supported app version.
