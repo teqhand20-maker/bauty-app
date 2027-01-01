@@ -1,6 +1,6 @@
 # Booking and scheduling design
 
-**Version:** 1.1 draft · **Date:** 2026-12-22 · **Modules:** `geo`, `scheduling`, `booking`
+**Version:** 1.2 draft · **Date:** 2027-01-01 (safety exit added) · **Modules:** `geo`, `scheduling`, `booking`
 
 ## 1. Goals and non-goals
 
@@ -129,10 +129,17 @@ stateDiagram-v2
   DISPUTED --> RESOLVED
   CONFIRMED --> CANCELLED_BY_CUSTOMER
   ASSIGNED --> CANCELLED_BY_CUSTOMER
+  ASSIGNED --> SAFETY_EXIT: either party, "I feel unsafe"
+  EN_ROUTE --> SAFETY_EXIT
+  ARRIVED --> SAFETY_EXIT
+  IN_PROGRESS --> SAFETY_EXIT
   COMPLETED --> [*]
   RESOLVED --> [*]
   EXPIRED --> [*]
+  SAFETY_EXIT --> [*]
 ```
+
+**Safety exit.** `SAFETY_EXIT` can be reached from ASSIGNED, EN_ROUTE, ARRIVED and IN_PROGRESS, by either party, with no precondition other than being a party to the booking. The transition can never be refused because of timing, payment state or a pending timer. It is terminal for the booking. What happens next (the ops call, the money decision) lives in the safety case, not in booking states. Full behaviour: [05 §4.5](05-trust-and-safety.md).
 
 ### Implementation rules
 - Transitions are defined in **one table-driven module** (`booking/state-machine.ts`). Nothing else writes `booking.status`.
@@ -142,7 +149,13 @@ stateDiagram-v2
   3. Write `booking.status` and a `booking_event` row (actor, from, to, reason, metadata).
   4. Write outbox events (notifications, ledger postings, timers).
 - A transition that has already happened is a **no-op success** when it repeats with the same idempotency key, so webhook and app retries are safe.
-- Professional cancellation after acceptance counts against their reliability score (see 05).
+- Professional cancellation after acceptance counts against their reliability score (see 05). A safety exit never does.
+- On `SAFETY_EXIT`, the same transaction does five things:
+  1. Releases the professional's block.
+  2. Cancels every pending timer for the booking except safety ones, including `dispute_window_close`.
+  3. Writes the `safety.exit` outbox event. That event opens the safety case, pages ops, ends the masking session and sends the neutral notice to the other party.
+  4. Creates the mutual block.
+  5. Records the reporter's location if it was sent.
 
 ## 6. Timers
 
@@ -158,6 +171,8 @@ Timers are BullMQ delayed jobs keyed by `booking_id:timer_name`. The worker re-c
 | `customer_wait` | ARRIVED + 20 min | Unlocks the "customer no-show" action in the professional app (needs a call attempt plus location evidence). |
 | `auto_complete_guard` | IN_PROGRESS + duration × 2 | Alert ops. Never auto-complete. |
 | `dispute_window_close` | COMPLETED + 48 h | Release the professional's held transfer (see 04). |
+
+The safety exit call-back timers (escalation at 90 s, reporter retries within 5 min) belong to the safety case, not the booking. They are listed in [05 §4.5](05-trust-and-safety.md).
 
 ## 7. Allocation
 
@@ -195,6 +210,7 @@ Only a female professional, a favourite professional, or language: these are har
 | Customer no-show (verified) | No refund of the visit fee; services refunded | Visit fee plus travel compensation |
 | Professional cancels or no-shows | 100% refund plus a coupon | Penalty point; repeated penalties lead to suspension |
 | Platform cancels (no professional) | 100% refund plus a coupon | — |
+| **Safety exit (either party)** | No cancellation fee. Refund (full, partial or none) decided by management after the ops call. Nothing automatic. | Payment, including the visit fee, decided by management. No penalty. |
 | Reschedule > 3 h before | Free (max 2 times) | — |
 | Reschedule < 3 h before | Treated as cancel plus rebook (fee applies) | As cancellation |
 
@@ -216,6 +232,7 @@ A salon is a different capacity model: chairs or rooms and staff at a fixed loca
 | POST | `/v1/bookings/{id}/cancel` | Reason code; returns the fee preview first via `?preview=true` |
 | POST | `/v1/pro/offers/{id}/accept` · `/decline` | Professional app |
 | POST | `/v1/pro/bookings/{id}/en-route` · `/arrived` · `/start` (OTP) · `/complete` | Professional app |
+| POST | `/v1/bookings/{id}/safety-exit` · `/v1/pro/bookings/{id}/safety-exit` | Body: optional `{ lat, lng, accuracyM }`. Needs `Idempotency-Key`. Never rejected for timing or payment state. Returns the safety screen content (SOS, 112). |
 
 ## 11. Test strategy highlights
 - **Concurrency test:** 50 parallel holds on the same professional and period produce exactly 1 success and 49 `SLOT_TAKEN`.

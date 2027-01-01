@@ -1,6 +1,6 @@
 # Infrastructure, security and operations
 
-**Version:** 1.1 draft · **Date:** 2026-12-22
+**Version:** 1.2 draft · **Date:** 2027-01-01 (safety exit)
 
 ## 1. Principles
 - Managed services only. No self-run databases, brokers or Kubernetes.
@@ -121,6 +121,8 @@ flowchart TB
 | Payment confirmation | 99% of captures confirmed < 60 s after capture | Webhook or poll |
 | Offer delivery | 99% of offers delivered to the device < 10 s | FCM receipt |
 | SOS acknowledgement | 100% < 2 min | Incident timestamps |
+| Safety exit call-back | 100% of calls to the reporter started < 2 min after the press | `safety_case.first_call_started_at − opened_at` |
+| Safety money decision | 100% within 2 working days (proposed, D17) | Case opened → `money_decision` entry |
 
 ### Alarms (page on-call)
 - 5xx rate > 2% for 5 min; p95 latency > 2 s for 10 min.
@@ -129,7 +131,8 @@ flowchart TB
 - `SUSPENSE` ledger balance not zero after reconciliation.
 - RDS CPU > 80% for 15 min, free storage < 15%, replica lag > 60 s.
 - SMS spend anomaly (05 §6).
-- Unacknowledged SOS after 90 s → escalate.
+- Unacknowledged SOS, or a safety exit with no call started, after 90 s → escalate to the next person on the rota.
+- A safety case with no money decision after 2 working days → ops lead and finance owner.
 
 On-call: PagerDuty or Opsgenie, with runbooks linked from each alarm. **DECISION NEEDED:** the on-call rota (engineering) and the ops rota (safety, 05 §4.4).
 
@@ -157,6 +160,7 @@ On-call: PagerDuty or Opsgenie, with runbooks linked from each alarm. **DECISION
 | KYC artefacts | Engagement + period required by law (CONFIRM WITH COUNSEL) |
 | Location trails | 30 days (longer only if tied to an incident) |
 | Call recordings (if enabled) | 30 days |
+| Safety case records (and any safety call recordings) | 8 years after the case closes; append-only (proposed, D18/D19; CONFIRM WITH COUNSEL) |
 | Logs | 30 days hot, 1 year archive, PII-redacted |
 | Notification logs | 90 days |
 

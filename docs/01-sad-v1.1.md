@@ -3,10 +3,15 @@
 
 | | |
 |---|---|
-| **Version** | 1.1 (draft) |
-| **Date** | 2026-12-22 |
+| **Version** | 1.2 (draft) |
+| **Date** | 2027-01-01 |
 | **Supersedes** | v1.0 (initial architecture proposal) |
 | **Status** | For review. Items marked DECISION NEEDED need client sign-off. |
+
+### Changes in v1.2 (2027-01-01)
+
+- Added the **safety exit** ("I feel unsafe") from the management and ops draft *Booking flow and safety exit* (1 January 2027). Either party can end a booking at once. Ops call the reporter within 2 minutes, and management decides any refund or payment; nothing moves automatically. See [05 §4.5](05-trust-and-safety.md), [03 §5](03-booking-and-scheduling.md) and [04 §5.1](04-payments-and-ledger.md).
+- Added restricted, append-only safety case records ([05 §7.1](05-trust-and-safety.md)) and decisions D16–D19 ([09 §5](09-nfr-and-mvp-plan.md)).
 
 ### Changes from v1.0
 
@@ -84,7 +89,7 @@ flowchart LR
 - Slot selection and choice of professional (or "best available").
 - Payment (UPI, cards, netbanking, wallets), coupons and invoices.
 - Live booking tracking: assignment, professional en route, ETA.
-- Start-of-service OTP, masked calls to the professional, SOS.
+- Start-of-service OTP, masked calls to the professional, SOS, safety exit ("I feel unsafe").
 - Reschedule and cancel under the policy shown at booking time.
 - Ratings, reviews and support tickets.
 
@@ -95,7 +100,7 @@ flowchart LR
 - Job offers with an accept-or-decline countdown.
 - Navigation, an "on the way" status, live location while en route and on the job.
 - Job start (customer OTP), before and after photos (optional), job completion.
-- Earnings, payouts and statements; ratings received; SOS.
+- Earnings, payouts and statements; ratings received; SOS, safety exit.
 
 ### 4.3 Admin dashboard
 - Customer and professional management, with a verification queue.
@@ -103,7 +108,7 @@ flowchart LR
 - Booking console: search, manual reassign, cancel or refund with a reason code.
 - Payments, refunds, payouts, reconciliation exceptions.
 - Promotions and coupons.
-- Trust and safety incident queue.
+- Trust and safety incident queue, and a restricted safety case screen with the call script and the manager money decision.
 - Support desk (integrated vendor, see 07) and reports.
 - Granular RBAC and a full audit log of every admin action.
 
@@ -159,7 +164,7 @@ The schedulable unit is a **professional's time range**: service duration, plus 
 Customers pay through Razorpay Orders. The professional's share goes to their **Route linked account** with transfers held until the job completes. Commission, fees, coupon subsidies, refunds and payouts are recorded in a **double-entry ledger**. Webhooks are verified, stored raw and processed idempotently. A daily job reconciles the ledger against Razorpay settlement reports. Full design: [04](04-payments-and-ledger.md).
 
 ### 7.3 Trust and safety
-Professionals are activated only after KYC, background verification and training. Every job starts with a customer OTP. Calls go through number masking. Both sides have SOS during a job, which sends live location to an on-call operations team. Full design: [05](05-trust-and-safety.md).
+Professionals are activated only after KYC, background verification and training. Every job starts with a customer OTP. Calls go through number masking. Both sides have SOS during a job, which sends live location to an on-call operations team. Either side can also use the **safety exit**: the booking ends at once, the money is frozen, and ops call the reporter within 2 minutes. A manager then decides the refund and payment. Full design: [05](05-trust-and-safety.md).
 
 ## 8. Security architecture
 

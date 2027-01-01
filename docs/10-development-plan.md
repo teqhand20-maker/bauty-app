@@ -1,6 +1,6 @@
 # Development plan
 
-**Version:** 1.0 draft · **Date:** 2026-12-26 · **Scope:** Phase 0 (foundations) and Phase 1 (MVP soft launch) from [09](09-nfr-and-mvp-plan.md). Phases 2 and 3 are summarised in §13.
+**Version:** 1.1 draft · **Date:** 2027-01-01 (safety exit added) · **Scope:** Phase 0 (foundations) and Phase 1 (MVP soft launch) from [09](09-nfr-and-mvp-plan.md). Phases 2 and 3 are summarised in §13.
 
 ## 1. Planning assumptions
 
@@ -86,7 +86,7 @@ docs/                 This documentation
 
 | # | Milestone | Target date | Exit criteria |
 |---|---|---|---|
-| M0 | Design sign-off | 2027-01-08 | D1–D15 decided or defaulted; vendor applications submitted |
+| M0 | Design sign-off | 2027-01-08 | D1–D19 decided or defaulted; vendor applications submitted |
 | M1 | Foundations ready | 2027-01-29 | CI/CD to dev green; auth skeleton; monorepo; Terraform for dev and staging |
 | M2 | First bookable flow (test mode) | 2027-03-12 | A customer can book and pay in test mode in staging; a professional can accept |
 | M3 | Feature complete | 2027-04-09 | All MVP scope in [09 §3](09-nfr-and-mvp-plan.md) built behind flags; production environment up |
@@ -134,12 +134,14 @@ docs/                 This documentation
 ### Sprint 4 (03-15 → 03-26): Job execution and trust
 - En route, arrival, OTP start, completion; live location through Socket.IO; customer tracking screen.
 - Call masking sessions; SOS flow with incident creation and ops paging; incident queue in admin.
+- Safety exit in both apps (shared screen with SOS and 112); `SAFETY_EXIT` transition; safety case with the 90 s escalation and reporter retries; neutral notice to the other party; mutual block.
 - BGV vendor integration, agreement e-sign, Route linked account creation.
 - Notifications: template registry, channel routing; SMS (DLT), WhatsApp, push, email.
 
 ### Sprint 5 (03-29 → 04-09): Money completeness and admin → **M3**
 - Route transfers with holds, release after the dispute window, reversals.
 - Cancellation, reschedule and refund flows with policy snapshot and fee preview; refund approval (four-eyes).
+- Restricted safety case screen in admin (call script, append-only entries, manager money decision with approver) and the decision-driven refund and transfer job (04 §5.1).
 - Daily reconciliation job and exceptions queue.
 - Coupons (platform-funded), reviews (double-blind), reliability score.
 - Admin: booking console, manual reassign, refunds, reports on the read replica, audit log viewer.
@@ -168,13 +170,13 @@ Estimates are in **person-weeks**, with an expected accuracy of ±30% at this st
 | E7 Payments, Route, webhooks | 3.0 | 1.0 | 0.5 | 04 §2–6 |
 | E8 Ledger, refunds, reconciliation, payouts | 3.0 | 1.0 | 1.5 | 04 §4–8 |
 | E9 Professional onboarding, KYC, BGV | 2.0 | 2.0 | 1.0 | 05 §3 |
-| E10 Trust: job OTP, masking, SOS, incidents | 2.0 | 2.0 | 1.0 | 05 §4, §7 |
+| E10 Trust: job OTP, masking, SOS, safety exit, safety cases and money decision | 2.5 | 2.5 | 1.5 | 05 §4, §7; 04 §5.1 |
 | E11 Notifications | 1.5 | 0.5 | 0.5 | 07 §5 |
 | E12 Reviews and reliability | 0.5 | 1.0 | 0.5 | 05 §5 |
 | E13 Admin RBAC, audit, booking console, reports | 2.0 | — | 2.5 | 01 §4.3 |
 | E14 Live tracking (real-time) | 1.0 | 1.5 | 0.5 | 07 §4 |
 | E15 Hardening, store release, launch | 2.0 | 1.5 | 0.5 | 09 §4 |
-| **Total** | **31.5** | **23.0** | **13.0** | |
+| **Total** | **32.0** | **23.5** | **13.5** | |
 
 QA and DevOps effort are planned separately: QA works one sprint behind on regression and end-to-end tests, and DevOps work is mostly in Sprint 0, Sprint 5 and Sprint 6.
 
@@ -182,9 +184,9 @@ QA and DevOps effort are planned separately: QA works one sprint behind on regre
 
 | Role | Capacity (pw) | Estimate (pw) | Gap |
 |---|---|---|---|
-| Backend (2) | 24 | 31.5 | **−7.5: over-committed** |
-| Mobile (2) | 24 (≈19 after Sprint 0 setup and design waits) | 23 | **−4: tight** |
-| Admin FE (1) | 12 | 13 | −1 |
+| Backend (2) | 24 | 32.0 | **−8: over-committed** |
+| Mobile (2) | 24 (≈19 after Sprint 0 setup and design waits) | 23.5 | **−4.5: tight** |
+| Admin FE (1) | 12 | 13.5 | −1.5 |
 
 **Options (DECISION NEEDED):**
 1. **Add a third backend engineer from Sprint 1** (recommended). Backend capacity rises to about 33 pw and the April date holds, although mobile stays tight.
@@ -218,7 +220,7 @@ The **outside dependencies** are the longest poles. Their target dates:
 
 | Dependency | Owner | Needed by |
 |---|---|---|
-| Design sign-off and D1–D15 decisions | Client | 2027-01-08 |
+| Design sign-off and D1–D19 decisions | Client | 2027-01-08 |
 | Vendor contracts (SMS, WhatsApp BSP, KYC, BGV, masking) | PM, client | 2027-01-22 |
 | DLT entity, header and templates approved | PM | 2027-02-12 |
 | Razorpay Route enabled (test, then live) | Client | Test by 03-01, live by 04-09 |
@@ -286,7 +288,7 @@ The weekly status report covers: milestone status (on track, at risk, late), pro
 | K5 | Tax opinion changes the invoice model late | Medium | Medium | Tax engine is configuration; get the opinion by 03-12 | Client |
 | K6 | App store rejection (background location, payments) | Medium | Medium | Submit a test build early in Sprint 5; clear justification strings | Mobile lead |
 | K7 | Travel-time estimates wrong, causing late arrivals | Medium | Medium | Conservative buffers at launch; recalibrate weekly from real trips | Tech lead |
-| K8 | SOS rota not staffed | Low | Critical | Launch blocker in the checklist; drill in Sprint 6 | Ops lead |
+| K8 | SOS and safety rota not staffed, or the 2-minute call-back missed | Low | Critical | Launch blocker in the checklist; SOS and safety exit drills in Sprint 6; escalation at 90 s | Ops lead |
 | K9 | Mid-project scope growth | High | Medium | Changes go through the PM against the deferred list in [09 §3](09-nfr-and-mvp-plan.md) | PM |
 | K10 | Key-person dependency on the tech lead (money and booking code) | Medium | High | Pair programming on `ledger` and `booking`; docs kept current | Tech lead |
 

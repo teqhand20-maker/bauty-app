@@ -1,6 +1,6 @@
 # Integrations, async processing and real-time
 
-**Version:** 1.1 draft · **Date:** 2026-12-22 · **Modules:** `notification`, `trust`, `geo`, `payment`, `support`
+**Version:** 1.2 draft · **Date:** 2027-01-01 (safety exit) · **Modules:** `notification`, `trust`, `geo`, `payment`, `support`
 
 ## 1. Principles
 
@@ -64,7 +64,7 @@ Consumers are **idempotent**. Delivery is at-least-once.
 | `booking-timers` | Hold expiry, offer timeout, deadlines (03 §6) | 20 | 3 tries |
 | `allocation` | Offer the next candidate | 10 | 3 tries |
 | `notifications` | SMS, WhatsApp, push, email fan-out | 20 | 5 tries; channel fallback |
-| `trust` | SOS paging, masking sessions | 10 | Aggressive, alert on first failure |
+| `trust` | SOS and safety exit paging, the 90 s escalation, reporter call retries (3 in 5 min), ending masking sessions | 10 | Aggressive, alert on first failure |
 | `kyc` | Vendor callbacks, status polling | 5 | 10 tries over 24 h |
 | `reports` | Nightly jobs, exports | 2 | 3 tries |
 
@@ -104,6 +104,9 @@ Consumers are **idempotent**. Delivery is at-least-once.
 | booking.reminder (T−2h, T−24h) | push / WhatsApp | push |
 | booking.cancelled | push + SMS + refund details | push |
 | incident.sos | — | Ops: phone call + push + SMS |
+| safety.exit | Neutral notice only: "This booking has ended. Our team will contact you." Never says who reported or why. | Same neutral notice, plus "please pack up and leave" when the professional is the other party. Ops safety on-call: phone call + push, with escalation at 90 s. |
+| safety.reporter_unreachable | Push + SMS to the reporter after unanswered calls | Ops lead: page to check the last known location |
+| safety.decision_recorded | Refund amount, if any | Payment amount, if any |
 
 ## 6. Maps usage and cost control
 

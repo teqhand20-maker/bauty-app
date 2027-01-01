@@ -1,6 +1,6 @@
 # Trust and safety design
 
-**Version:** 1.1 draft · **Date:** 2026-12-22 · **Modules:** `professional`, `trust`, `identity`, `review`
+**Version:** 1.2 draft · **Date:** 2027-01-01 (safety exit added) · **Modules:** `professional`, `trust`, `identity`, `review`
 
 ## 1. Why this is a first-class concern
 
@@ -74,10 +74,57 @@ flowchart LR
   4. Shows a one-tap call to **112** (India's emergency number).
 - Ops target: **acknowledge within 2 minutes**, around the clock while any job is live.
 - Silent mode: a long-press sends SOS without visible confirmation.
+- SOS is for emergencies. It does not end the booking by itself. To end the booking, use the safety exit (§4.5), which is on the same screen.
 - **DECISION NEEDED:** the ops on-call roster and escalation chain. A safety feature without staffed response is worse than none.
 
-### 4.5 Leaving a job
-A professional can end a job early, for any reason, with "I feel unsafe". The booking moves to an `ABORTED_SAFETY` sub-state, the professional is paid the visit fee, the customer is reviewed by ops, and there is no penalty for the professional.
+### 4.5 Safety exit ("I feel unsafe")
+
+Source: *Booking flow and safety exit*, management and ops draft, 1 January 2027.
+
+**Who and when.** Both the customer and the professional can use it, from ASSIGNED until the job is COMPLETED (ASSIGNED, EN_ROUTE, ARRIVED, IN_PROGRESS). They don't need permission and don't have to give a reason first.
+
+**Screen.** One screen in both apps shows three options: **"I feel unsafe"**, **SOS**, and a one-tap call to **112**. The screen tells the user to use SOS or 112 in an emergency.
+
+**What the system does on confirmation.** The user confirms once. Then, in one transaction plus outbox events:
+
+1. The booking moves to `SAFETY_EXIT`, a terminal state ([03 §5](03-booking-and-scheduling.md)). The professional's time block is released, so they are free to leave.
+2. **Money is frozen:**
+   - Cancellation fees never apply.
+   - Nothing is refunded or released automatically.
+   - Any held Route transfer stays on hold, and the pending release timers are cancelled ([04 §5.1](04-payments-and-ledger.md)).
+3. The masked-call session between the two people ends, and live location sharing to the customer stops. The platform keeps the reporter's location from the moment they pressed the button, sent with the request, or the last known location.
+4. A **mutual block** is created, so the two are never matched again (§5).
+5. A **safety case** is opened at P1 (§7.1), and the on-call safety staff are paged.
+6. The other person is told only: *"This booking has ended. Our team will contact you."* If the other person is the professional, the message also asks them to pack up and leave. It never says who reported, or why.
+
+**The call-back procedure.** Timers run in the `trust` queue ([07 §3.3](07-integrations-async-realtime.md)).
+
+| Time | Condition | Action |
+|---|---|---|
+| T+0 | Case opened | Page the safety on-call (push + phone call) |
+| T+90 s | No team member has started the call | Page the next person on the rota, and keep escalating |
+| T+2 min | **Target: call to the reporter started** | Measured on every case (SLO in [08 §6](08-infrastructure-and-operations.md)) |
+| Within 5 min of the first try | Reporter does not answer | Up to 3 call attempts in total, plus a push notification and an SMS |
+| After the 3rd failed attempt | Still no answer | The ops lead checks the last known location and decides whether to contact the emergency contact or the police. The decision is recorded on the case. |
+
+**The call script.** These four questions are mandatory fields on the case screen:
+- Are you safe now? Do you need the police or an ambulance?
+- Where are you now, and where did it happen?
+- What happened, and why did you feel unsafe?
+- Is anyone else in danger?
+
+**Protecting the person who reported**
+- Ops speaks to the reporter **first**. The admin action to contact the other person stays disabled until the reporter call has been logged, unless the ops lead records an override with a reason.
+- The reporter pays no cancellation fee and gets no penalty, no reliability-score impact and no rating loss. Rating prompts for this booking are switched off for both people.
+- Calls and location sharing between the two stop, and they are never matched again.
+- Ops reviews the reported person's upcoming bookings and can suspend them (hide them from allocation, or stop them booking) while the case is reviewed.
+- Repeated safety exits by the same account are flagged for review, never penalised automatically.
+
+**Money decision.** After the call, ops shares the case with management. A manager decides:
+- How much the customer is refunded: full, partial or none.
+- How much the professional is paid, including the visit fee.
+
+Money moves only after the decision, its reason and the approving manager are recorded (§7.1, [04 §5.1](04-payments-and-ledger.md)). The proposed target is a decision **within 2 working days** (**DECISION NEEDED**, D17).
 
 ## 5. Ratings, reviews and reliability
 
@@ -86,7 +133,8 @@ A professional can end a job early, for any reason, with "I feel unsafe". The bo
 - Reviews are moderated with automatic filters for phone numbers, profanity and abuse, and flagged ones go to a queue.
 - **Reliability score** (professional): acceptance rate, cancellations after acceptance, late arrivals, no-shows, all weighted over 30 days. It is used in allocation (03 §7) and for warnings and suspension.
 - **Customer score** (internal only): no-shows, safety reports, chargebacks. Low scores lead to prepaid-only, or manual review and blocking.
-- Blocking works both ways: a professional can block a customer (never matched again), and so can a customer.
+- Blocking works both ways: a professional can block a customer (never matched again), and so can a customer. A safety exit creates this block automatically in both directions (§4.5).
+- A booking that ended in a safety exit has no rating prompts, and it never counts towards either person's reliability or customer score.
 
 ## 6. Fraud and abuse controls
 
@@ -108,6 +156,26 @@ A professional can end a job early, for any reason, with "I feel unsafe". The bo
 - **Legal and police requests:** a documented process with a named responsible person. Data is disclosed only on a valid written request, and every disclosure is logged.
 - Every P1 or P2 gets a monthly safety review: what happened, which controls worked, what changes.
 
+### 7.1 Safety case record
+
+Every safety exit and every SOS creates a `safety_case`. It is a kind of incident with stricter rules.
+
+| Saved automatically | Added by the ops team |
+|---|---|
+| Who reported, and about whom | Full reason and call notes (the four script answers, §4.5) |
+| Booking, service and the booking state when it was pressed | Location confirmed on the call |
+| Date and time | Photos or other evidence (S3 references) |
+| Location at the press, or the last known location | Action taken: warning, suspension, police report, emergency contact reached |
+| Every call attempt, with time, caller and result | Refund and payment decision, the reason, and the approving manager |
+| Every page and escalation, with times | |
+
+- **Append-only:** nobody can edit or delete entries while the record is kept. A correction is a new entry that references the one it corrects. This is enforced with database grants (INSERT only) and audited.
+- **Access:** only the safety team and the managers deciding the case can open safety cases (permission `safety_case:read`). Every view is written to the audit log. Safety cases never appear in general support tooling.
+- **Money decision:** recorded as a case entry with the customer refund amount, the professional payment amount, the reason and the approver. The ledger postings and Razorpay calls run only after that entry exists ([04 §5.1](04-payments-and-ledger.md)). The approver cannot be the same person who ran the call.
+- **Retention:** proposed as 8 years after the case closes (**DECISION NEEDED**, D18; CONFIRM WITH COUNSEL).
+- **Call recording:** safety calls are recorded only after the person is told (**DECISION NEEDED**, D19; CONFIRM WITH COUNSEL). If they are recorded, the recordings follow the case retention above, not the 30-day default.
+- **Closing:** a case closes only when it has a recorded decision (or "no money impact") and an action.
+
 ## 8. Privacy defaults
 
 - Customers never see a professional's phone number or home base. Professionals never see a customer's phone number, and only see the address for active jobs.
@@ -118,6 +186,9 @@ A professional can end a job early, for any reason, with "I feel unsafe". The bo
 
 - Incidents per 10,000 jobs, by type.
 - SOS acknowledgement time, p95.
+- Safety exit: time from press to call started (target 100% under 2 min), the number of escalations, and the unreachable-reporter rate.
+- Time from safety case opened to money decision (target: 2 working days).
+- Safety exits per 10,000 jobs, split by who reported.
 - Share of jobs started with a verified OTP (target 100%; overrides need ops approval).
 - Verification funnel conversion and time to activate.
 - Reliability score distribution, and the suspension rate.

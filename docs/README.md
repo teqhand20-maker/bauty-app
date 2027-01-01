@@ -17,7 +17,7 @@ On-demand beauty and salon services marketplace (India). This folder holds the a
 
 ## Status
 
-All documents are **v1.1 drafts dated 2026-12-22**. Decisions marked **DECISION NEEDED** need sign-off from the client before build starts. Items marked **CONFIRM WITH CA / COUNSEL** are tax or legal points that need a professional opinion; nothing in this folder is tax or legal advice.
+Documents are drafts. 01 and 03–10 were updated on **2027-01-01** to add the safety exit from the management and ops draft *Booking flow and safety exit* (1 January 2027). Decisions marked **DECISION NEEDED** need sign-off from the client before build starts. Items marked **CONFIRM WITH CA / COUNSEL** are tax or legal points that need a professional opinion; nothing in this folder is tax or legal advice.
 
 ## Suggested reading order
 

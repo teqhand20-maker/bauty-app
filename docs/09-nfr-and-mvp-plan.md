@@ -1,6 +1,6 @@
 # Non-functional requirements and MVP plan
 
-**Version:** 1.1 draft · **Date:** 2026-12-22
+**Version:** 1.2 draft · **Date:** 2027-01-01 (safety exit decisions added)
 
 ## 1. Non-functional requirements
 
@@ -60,9 +60,9 @@ The plan is **indicative**. It assumes a team of roughly 2 backend, 2 mobile, 1 
 
 | Area | Included |
 |---|---|
-| Customer app | OTP login, catalogue and search, address with serviceability, slot booking (best available + choice of professional), Razorpay payment, coupons (platform-funded), tracking, OTP to start, masked calls, SOS, cancel and reschedule, ratings, help through the support desk, English + 1 language |
-| Professional app | Onboarding with KYC, BGV and bank, schedule and leave, job offers, navigation deep link, en route / arrive / start / complete, earnings and statements, ratings, SOS |
-| Admin | City, zone and catalogue setup, price books and commission, professional verification queue, booking console with reassign / cancel / refund, refunds with four-eyes approval, reconciliation exceptions, incident queue, coupons, core reports, RBAC, audit log |
+| Customer app | OTP login, catalogue and search, address with serviceability, slot booking (best available + choice of professional), Razorpay payment, coupons (platform-funded), tracking, OTP to start, masked calls, SOS, safety exit ("I feel unsafe"), cancel and reschedule, ratings, help through the support desk, English + 1 language |
+| Professional app | Onboarding with KYC, BGV and bank, schedule and leave, job offers, navigation deep link, en route / arrive / start / complete, earnings and statements, ratings, SOS, safety exit |
+| Admin | City, zone and catalogue setup, price books and commission, professional verification queue, booking console with reassign / cancel / refund, refunds with four-eyes approval, reconciliation exceptions, incident queue, restricted safety case queue with manager money decision, coupons, core reports, RBAC, audit log |
 | Backend | Everything in 03, 04 (no cash), 05, 06 and 07 at MVP level |
 | Ops | Staffed SOS response and allocation monitoring during all service hours |
 
@@ -91,7 +91,7 @@ The plan is **indicative**. It assumes a team of roughly 2 backend, 2 mobile, 1 
 - [ ] Load test at 3× launch peak: no SLO breach; concurrency test on holds passes.
 - [ ] Restore test of production database snapshot done and timed.
 - [ ] Runbooks: payment webhook backlog, Redis failover, RDS failover, vendor outage (SMS, Maps, masking), SOS escalation.
-- [ ] Ops team trained; SOS rota staffed; drill done end to end.
+- [ ] Ops team trained; SOS and safety rota staffed with an escalation chain; drills done end to end for SOS and for a safety exit started by each side (customer and professional), including the unreachable-reporter path.
 - [ ] At least 50 active, verified professionals in the launch zones before opening to customers.
 - [ ] App store listings, privacy labels (Data Safety and Privacy Nutrition) filled in accurately.
 
@@ -100,7 +100,7 @@ The plan is **indicative**. It assumes a team of roughly 2 backend, 2 mobile, 1 
 | # | Decision | Proposed default | Affects |
 |---|---|---|---|
 | D1 | Allocation mode | Best available by default, choosing a professional optional | 03 §7 |
-| D2 | Cancellation and reschedule fees and windows | 03 §8 table | 03, 04 |
+| D2 | Cancellation and reschedule fees and windows | 03 §8 table (₹100 and ₹200, the same as the 1 Jan 2027 ops draft). Never applied to a safety exit. | 03, 04 |
 | D3 | Are professionals contractors or employees? | Independent contractors (marketplace model) | Tax, invoices, Route, legal |
 | D4 | Invoice model (who is the supplier?) | Marketplace: professional is the supplier; platform invoices its fees | 04 §9 |
 | D5 | Cash on service | No at MVP | 04 §11 |
@@ -114,3 +114,7 @@ The plan is **indicative**. It assumes a team of roughly 2 backend, 2 mobile, 1 
 | D13 | Admin identity provider | Google Workspace | 08 §2 |
 | D14 | ORM | Drizzle | 06 §3 |
 | D15 | Team size and launch date | §2 assumptions | Plan |
+| D16 | How fast must the safety call start? | Within 2 minutes, whenever jobs are running | 05 §4.5, 08 §6 |
+| D17 | How fast must the refund and payment be decided after a safety exit? | Within 2 working days | 04 §5.1, 05 §4.5 |
+| D18 | How long are safety case records kept? | 8 years after the case closes (CONFIRM WITH COUNSEL) | 05 §7.1, 08 §7 |
+| D19 | Can safety calls be recorded? | Only after telling the person (CONFIRM WITH COUNSEL) | 05 §7.1 |

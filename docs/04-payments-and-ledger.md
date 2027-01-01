@@ -1,6 +1,6 @@
 # Payments, ledger and payouts design
 
-**Version:** 1.1 draft · **Date:** 2026-12-22 · **Modules:** `payment`, `ledger`, `pricing`
+**Version:** 1.2 draft · **Date:** 2027-01-01 (safety exit money handling) · **Modules:** `payment`, `ledger`, `pricing`
 
 > Tax and regulatory statements here are engineering assumptions. Everything marked **CONFIRM WITH CA / COUNSEL** needs a professional opinion before go-live. Razorpay API details must be checked against Razorpay's current Route documentation during implementation.
 
@@ -108,6 +108,7 @@ CREATE TABLE journal_line (
 | `PLATFORM_FEE_REVENUE` | Visit or convenience fees |
 | `PROMO_EXPENSE` | Coupon subsidy |
 | `CANCELLATION_FEE_REVENUE` | Platform share of cancellation fees |
+| `SAFETY_COMPENSATION_EXPENSE` | Platform-funded payments decided after a safety exit (§5.1) |
 | `REFUNDS_PAYABLE` | Refunds initiated, not yet processed |
 | `GATEWAY_FEES_EXPENSE` | Razorpay MDR and fees |
 | `TAX_PAYABLE:{type}` | GST output and TCS (see §9) |
@@ -136,6 +137,29 @@ CREATE TABLE journal_line (
 - Refunds go to the original payment method. Wallet or credit refunds are a phase-2 option and would need their own ledger accounts.
 - Admin refunds above a threshold need a second approver (four-eyes) and are audit-logged.
 - Partial refunds for a disputed service quality complaint deduct from `PRO_PAYABLE` only after the dispute decision.
+
+### 5.1 Safety exit: money frozen until a manager decides
+
+A safety exit ([05 §4.5](05-trust-and-safety.md)) never triggers an automatic refund, release or fee.
+
+**On `SAFETY_EXIT`**
+- No cancellation fee is computed, whatever the timing.
+- The Route transfer, if one was created, **stays on hold**. The `dispute_window_close` release is cancelled, and nothing else may release it.
+- The customer's money stays in `CUSTOMER_PREPAID`, tagged with the safety case id. Nothing is posted yet.
+- The booking shows *"Refund under review"* to the customer and *"Payment under review"* to the professional.
+
+**On the manager's decision** (a case entry with customer refund R, professional payment P, reason and approver, [05 §7.1](05-trust-and-safety.md)), one outbox-driven job, idempotency key `safety:{case_id}:decision:{seq}`, does the following:
+
+| Step | Ledger | Razorpay |
+|---|---|---|
+| Refund R to the customer (0 ≤ R ≤ amount paid) | `CUSTOMER_PREPAID → REFUNDS_PAYABLE` for R | Refund R on the original payment |
+| Pay P to the professional | `CUSTOMER_PREPAID → PRO_PAYABLE` for what is left of the customer's payment, and `SAFETY_COMPENSATION_EXPENSE → PRO_PAYABLE` for any part of P the customer's payment doesn't cover | Reverse the held transfer to P if it's larger, or create a top-up transfer if P is larger. Then release the hold. |
+| Any remainder | `CUSTOMER_PREPAID → PLATFORM_FEE_REVENUE` (only if management decides so explicitly) | — |
+
+- The job refuses to run unless the decision entry has an approver different from the ops person who ran the call.
+- If no decision is recorded within the target (proposed **2 working days**, D17), an alarm goes to the ops lead and the finance owner. Money still never moves by default.
+- Razorpay refunds have a time limit on the original payment. If a decision is late enough to hit that limit, the refund goes out by bank payout from the platform account, with the same ledger postings. Confirm the limit with Razorpay.
+- New account: `SAFETY_COMPENSATION_EXPENSE`, for platform-funded payments to professionals or customers after a safety exit.
 
 ## 6. Webhooks and idempotency
 

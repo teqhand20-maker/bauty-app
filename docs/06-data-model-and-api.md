@@ -1,6 +1,6 @@
 # Data model and API conventions
 
-**Version:** 1.1 draft · **Date:** 2026-12-22
+**Version:** 1.2 draft · **Date:** 2027-01-01 (safety exit)
 
 ## 1. Core entity relationships
 
@@ -33,6 +33,8 @@ erDiagram
   PAYMENT ||--o{ TRANSFER : "split via"
   BOOKING ||--o{ REVIEW : "rated in"
   BOOKING ||--o{ INCIDENT : "may have"
+  BOOKING ||--o{ SAFETY_CASE : "may have"
+  SAFETY_CASE ||--|{ SAFETY_CASE_ENTRY : "append-only log"
   JOURNAL_ENTRY ||--|{ JOURNAL_LINE : has
   LEDGER_ACCOUNT ||--o{ JOURNAL_LINE : "posted to"
   COUPON ||--o{ COUPON_REDEMPTION : has
@@ -64,6 +66,9 @@ erDiagram
 | `ledger_*` | see 04 §4 | |
 | `review` | booking_id, author_type, rating, text, status, released_at | |
 | `incident` | see 05 §7 | |
+| `safety_case` | id, booking_id, reporter_type, reporter_id, reported_type, reported_id, trigger (`SAFETY_EXIT` \| `SOS`), booking_status_at_trigger, location `geography(Point)`, opened_at, first_call_started_at, closed_at | Restricted access (`safety_case:read`). See 05 §7.1. |
+| `safety_case_entry` | id, case_id, kind (call_attempt, page, escalation, script_answers, note, evidence, action, money_decision, correction), payload jsonb, author_id, corrects_entry_id, at | **Append-only** (INSERT-only grant). `money_decision` payload: refund_paise, pro_payment_paise, reason, approver_id. |
+| `user_block` | blocker_id, blocked_id, source (`USER` \| `SAFETY_EXIT`), created_at | Checked in allocation; a safety exit writes both directions |
 | `outbox_event` | id, aggregate, aggregate_id, type, payload, created_at, dispatched_at | See 07 §3 |
 | `admin_audit_log` | id, admin_id, action, target, before, after, ip, at | Append-only; no UPDATE or DELETE grants |
 
