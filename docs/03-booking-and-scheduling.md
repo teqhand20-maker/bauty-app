@@ -1,6 +1,6 @@
 # Booking and scheduling design
 
-**Version:** 1.2 draft · **Date:** 2027-01-01 (safety exit added) · **Modules:** `geo`, `scheduling`, `booking`
+**Version:** 1.3 draft · **Date:** 2027-01-02 (roadmap hooks added) · **Modules:** `geo`, `scheduling`, `booking`
 
 ## 1. Goals and non-goals
 
@@ -225,11 +225,11 @@ A salon is a different capacity model: chairs or rooms and staff at a fixed loca
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/v1/serviceability/check` | address → zone, reasons |
-| GET | `/v1/slots?addressId&serviceIds[]&date&professionalId?` | Grid of available slots, plus suggested professional(s) |
+| GET | `/v1/slots?addressId&serviceIds[]&date&professionalId?` | Grid of available slots, plus suggested professional(s). When no slot is available, the server emits a `slot_search_no_availability` analytics event (zone, date, hour band, services), used later for demand forecasting ([11 §6](11-product-roadmap.md)). |
 | POST | `/v1/bookings` | Creates a HELD booking. Needs `Idempotency-Key`. |
 | POST | `/v1/bookings/{id}/payment-order` | → Razorpay order (HELD → PENDING_PAYMENT) |
 | POST | `/v1/bookings/{id}/reschedule` | New slot; policy check |
-| POST | `/v1/bookings/{id}/cancel` | Reason code; returns the fee preview first via `?preview=true` |
+| POST | `/v1/bookings/{id}/cancel` | `reason` from a fixed list (`CHANGE_OF_PLANS`, `BOOKED_BY_MISTAKE`, `PRICE`, `PROFESSIONAL_LATE`, `FOUND_ELSEWHERE`, `OTHER` with optional text). Returns the fee preview first via `?preview=true`. |
 | POST | `/v1/pro/offers/{id}/accept` · `/decline` | Professional app |
 | POST | `/v1/pro/bookings/{id}/en-route` · `/arrived` · `/start` (OTP) · `/complete` | Professional app |
 | POST | `/v1/bookings/{id}/safety-exit` · `/v1/pro/bookings/{id}/safety-exit` | Body: optional `{ lat, lng, accuracyM }`. Needs `Idempotency-Key`. Never rejected for timing or payment state. Returns the safety screen content (SOS, 112). |
@@ -239,3 +239,16 @@ A salon is a different capacity model: chairs or rooms and staff at a fixed loca
 - **State machine:** a property-based test that sends random event sequences and checks that no illegal state is ever reached.
 - **Timers:** expired holds with a late payment capture must lead to an auto-refund.
 - **Timezone:** DST is not used in India, but tests run in a second timezone so a future international expansion doesn't break.
+
+## 12. Planned extensions (roadmap)
+
+These are **not** in the MVP. They are recorded here so the MVP design doesn't block them. Detail: [11 Product roadmap](11-product-roadmap.md).
+
+| Release | Extension | Impact on this design |
+|---|---|---|
+| R1 | Rebooking reminders | `service.rebook_interval_days` in the catalogue. The reminder deep link prefills a slot search with the last professional (mode A). |
+| R2 | Grouping nearby jobs ([11 §4.3](11-product-roadmap.md)) | Adds a travel-cost term to the mode B score: `+ w_t · travel_saving`, where `travel_saving` is the travel minutes saved against the professional's previous and next blocks. Slot search can show a small discount on slots next to an existing nearby job. The exclusion constraint (§4) and travel confirmation (§3.3) don't change. |
+| R2 | Off-peak pricing ([11 §4.4](11-product-roadmap.md)) | Per-city price adjustments by slot band, resolved by `pricing` and snapshotted on the booking like any other price. No surge pricing without a separate decision. |
+| R2 | Group bookings ([11 §4.5](11-product-roadmap.md)) | A new `booking_assignment` child table, one row per professional, each with its own block, offer, start code and completion. The booking is COMPLETED when all assignments are. A safety exit ends only the reporter's assignment (05 §10). |
+| R3 | Smart allocation ([11 §5](11-product-roadmap.md)) | Predicted acceptance, lateness and rating per candidate are added to the score. It runs in **shadow mode** first (logged next to the rule score), then as an A/B test, with a fairness constraint on professional earnings. |
+| R4 | Salon partners | §9. |

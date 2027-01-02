@@ -1,6 +1,6 @@
 # Integrations, async processing and real-time
 
-**Version:** 1.2 draft · **Date:** 2027-01-01 (safety exit) · **Modules:** `notification`, `trust`, `geo`, `payment`, `support`
+**Version:** 1.3 draft · **Date:** 2027-01-02 (roadmap vendors, AI guardrails) · **Modules:** `notification`, `trust`, `geo`, `payment`, `support`
 
 ## 1. Principles
 
@@ -27,6 +27,18 @@
 | Product analytics | PostHog (can be self-hosted later) or Mixpanel | — | No PII in event properties. User id only. |
 | Errors and crashes | Sentry (backend, React Native, Next.js) | Crashlytics | Source maps uploaded in CI |
 | E-sign | Through the KYC vendor or Leegality / Digio | — | Professional agreement |
+
+**Roadmap vendors** (not needed for the MVP; [11](11-product-roadmap.md)):
+
+| Capability | Release | Proposed | Notes |
+|---|---|---|---|
+| WhatsApp Flows (booking over WhatsApp) | R1 | Same BSP as above | Structured forms calling the booking APIs; payment by Razorpay payment link |
+| Translation and localisation | R1 | Professional translators plus an i18n platform (Lokalise or Crowdin) | DLT and WhatsApp templates must be registered per language |
+| Subscriptions | R2 | Razorpay Subscriptions | UPI Autopay, card e-mandates |
+| Data warehouse | R2 | Redshift Serverless (D21) | See 08 §10 |
+| LLM for support and ops assistants | R3 | Choose on our own test sets | DPA, data location, no training on our data |
+| Skin and hair analysis | R3 | A specialist vendor | Consent, no medical claims |
+| AR try-on | R3 | A vendor SDK (runs on device) | Don't build |
 
 **DECISION NEEDED:** pick a vendor for each row. Start DLT registration and WhatsApp BSP onboarding **now**, as they take the longest.
 
@@ -92,6 +104,7 @@ Consumers are **idempotent**. Delivery is at-least-once.
 - **Preferences and consent:** transactional messages are always sent; marketing needs opt-in per channel, recorded with a timestamp and source (DPDP and WhatsApp policy).
 - **Quiet hours:** no marketing between 21:00 and 09:00 local.
 - **Delivery log:** `notification_log` with vendor message id and status callbacks. Kept 90 days.
+- **Rebooking reminders (R1):** a daily job in the `notifications` queue picks customers whose service interval is due in 5 days. Sent only with `MARKETING` consent, respecting quiet hours.
 
 ### Critical events
 
@@ -115,3 +128,14 @@ Consumers are **idempotent**. Delivery is at-least-once.
 - **Routes API:** only for travel confirmation at hold time (03 §3.3) and for the ETA when EN_ROUTE (every 2 min at most).
 - Navigation for the professional opens a **deep link** to Google Maps, Apple Maps or Waze. No turn-by-turn in-app.
 - Set per-API quotas and billing budget alerts in GCP.
+
+## 7. AI assistants (roadmap R3)
+
+Not in the MVP. Detail: [11 §5](11-product-roadmap.md).
+
+- The AI assistants call the **same public APIs with the same permissions** as the customer, or as the ops user they assist. They have no direct database access.
+- **Allowed actions:** booking status, reschedule within policy, refund *status*, FAQs, creating support tickets.
+- **Not allowed:** approving refunds or payments, waiving fees, changing booking state on a safety exit, reading safety cases.
+- **Safety handover:** safety keywords (in English and each launch language), an SOS, or any booking in `SAFETY_EXIT` route the conversation straight to a person ([05 §10](05-trust-and-safety.md)).
+- **Logging:** every conversation is stored with PII redacted, sampled weekly for quality, and kept 90 days.
+- **Evaluation:** every model or prompt change is tested against test sets built from real, categorised support tickets before release.

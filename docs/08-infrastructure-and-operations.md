@@ -1,6 +1,6 @@
 # Infrastructure, security and operations
 
-**Version:** 1.2 draft · **Date:** 2027-01-01 (safety exit)
+**Version:** 1.3 draft · **Date:** 2027-01-02 (consent purposes; roadmap infrastructure)
 
 ## 1. Principles
 - Managed services only. No self-run databases, brokers or Kubernetes.
@@ -142,7 +142,7 @@ On-call: PagerDuty or Opsgenie, with runbooks linked from each alarm. **DECISION
 
 | Obligation | Implementation |
 |---|---|
-| Notice and consent | Clear notice at sign-up, in the app's language. A consent record table (purpose, version, timestamp, channel). Marketing consent is separate and can be withdrawn. |
+| Notice and consent | Clear notice at sign-up, in the app's language. Separate consent per purpose (`MARKETING`, `PERSONALISATION`, `ALLERGY_DATA`, `PHOTOS`; see 06 §8) in an append-only consent record table (purpose, version, timestamp, channel). Marketing consent is separate and can be withdrawn. |
 | Purpose limitation and minimisation | Collect only what each feature needs. No contacts or SMS permissions. Location only during jobs (professional) and address entry (customer). |
 | Retention | A retention schedule per data class (below), enforced by scheduled deletion jobs |
 | Data principal rights | In-app access, correction and erasure requests, routed to a DPO ticket queue. Erasure anonymises the profile and keeps financial records required by law (04 §12). |
@@ -192,3 +192,15 @@ flowchart LR
 - Dev and staging: scheduled scale-to-zero at night for ECS; a single NAT; single-AZ RDS.
 - Review Savings Plans after 3 months of steady production usage.
 - Watch the third-party lines too: SMS, WhatsApp, Maps and masking minutes can exceed the AWS bill at scale. Track them per booking as a unit cost.
+
+## 10. Planned extensions (roadmap)
+
+Not in the MVP. Detail: [11 Product roadmap](11-product-roadmap.md).
+
+| Release | Extension | Infrastructure |
+|---|---|---|
+| R2 | Data warehouse (D21) | Redshift Serverless in ap-south-1, in the `prod` account or a separate `data` account. Nightly change-data-capture from the RDS **replica** (AWS DMS, or an export to S3 then a load). PII minimised or pseudonymised on the way in. Access through SSO roles only. |
+| R2 | Experiments | Experiment assignment in the feature flag service or PostHog. Assignments logged for analysis in the warehouse. |
+| R3 | ML models (allocation, forecasting, fraud) | Batch training from the warehouse. Models served inside the API, or as a separate ECS service if larger. Registry with versions, drift and performance monitoring, and shadow-mode logging before release. |
+| R3 | LLM assistants | Vendor API through NAT with an egress allow-list. Prompts and responses logged with PII redacted (90 days). Cost budget alarms. Vendor DPA and data location reviewed (CONFIRM WITH COUNSEL). |
+| R3 | Photo analysis | Photos in a separate private bucket with a short lifecycle (deleted after analysis unless the customer saves them), encrypted with a dedicated KMS key. |

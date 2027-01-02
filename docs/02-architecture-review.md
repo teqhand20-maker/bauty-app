@@ -43,6 +43,14 @@ Severity: **Critical** means build should not start without it. **High** means i
 | R23 | Medium | API style and versioning are undefined. | [06 §6–7](06-data-model-and-api.md) |
 | R24 | Medium | Support desk: build versus buy is not addressed. | [07 §2](07-integrations-async-realtime.md) |
 
+## Updates since the review
+
+| Date | Change | Where |
+|---|---|---|
+| 2026-12-26 | Development plan added: team, sprints, estimates, capacity check | [10](10-development-plan.md) |
+| 2027-01-01 | **Safety exit** added from the management and ops draft *Booking flow and safety exit*. Either party can end a booking at once, ops call the reporter within 2 minutes, and management decides the money. This replaces the earlier professional-only "leave a job" rule. | [03 §5](03-booking-and-scheduling.md), [04 §5.1](04-payments-and-ledger.md), [05 §4.5, §7.1](05-trust-and-safety.md), decisions D16–D19 |
+| 2027-01-02 | **Post-MVP roadmap** (R1–R4), with extension points written into each design and small MVP data hooks | [11](11-product-roadmap.md), [06 §8](06-data-model-and-api.md), decisions D20–D25 |
+
 ## What v1.0 got right
 
 - A modular monolith, not microservices.
@@ -55,9 +63,9 @@ Severity: **Critical** means build should not start without it. **High** means i
 
 These are carried into [09 §5](09-nfr-and-mvp-plan.md).
 
-- Are professionals contractors or employees?
-- Who supplies products and kits, and is that cost deducted from earnings?
-- Is cash on service allowed?
-- Is dynamic or surge pricing part of the launch?
-- Which city and categories come first?
-- Which languages besides English?
+- Are professionals contractors or employees? (D3)
+- Who supplies products and kits, and is that cost deducted from earnings? (D12, D25)
+- Is cash on service allowed? (D5)
+- Is dynamic or surge pricing part of the launch? (no surge; off-peak discounts in R2, [11 §4.4](11-product-roadmap.md))
+- Which city and categories come first? (D7)
+- Which languages besides English? (D8)

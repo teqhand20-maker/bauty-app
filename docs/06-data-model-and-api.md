@@ -1,6 +1,6 @@
 # Data model and API conventions
 
-**Version:** 1.2 draft · **Date:** 2027-01-01 (safety exit)
+**Version:** 1.3 draft · **Date:** 2027-01-02 (MVP data hooks; roadmap tables)
 
 ## 1. Core entity relationships
 
@@ -117,3 +117,30 @@ Store apps can't be force-updated instantly, so:
 - Breaking changes go to `/v2` endpoints, while `/v1` is kept until the version share of old apps falls below 2%.
 - Enum values: clients must handle unknown values gracefully, for example a new booking status shown as "Updating…".
 - JS-only fixes go through EAS Update, and native changes through the stores.
+
+## 8. Data hooks in the MVP (for the roadmap)
+
+These are small, cheap additions to MVP stories that later features depend on ([11 §6](11-product-roadmap.md)).
+
+| Hook | Where | Shape |
+|---|---|---|
+| No-availability searches | Analytics event from `GET /v1/slots` | `slot_search_no_availability { city_id, zone_id, date, hour_band, service_ids[] }` with no PII |
+| Cancellation reasons | `booking_event.reason` on cancel transitions | A fixed list (03 §10), plus optional free text kept separately |
+| Consent per purpose | `consent_record (id, user_id, purpose, policy_version, granted, channel, at)` | `purpose` ∈ `MARKETING`, `PERSONALISATION`, `ALLERGY_DATA`, `PHOTOS`. Append-only; the latest row per purpose wins. |
+| Support ticket categories | Support desk configuration (07 §2) | A fixed category list, mapped to booking ids |
+| Offer history, trip times | Already designed (`booking_offer`, location trail) | 03 §3.3, §7 |
+
+## 9. Planned tables by release
+
+| Release | Table | Key columns |
+|---|---|---|
+| R1 | `beauty_profile` | customer_id (PK), skin_type, hair_type, allergies (encrypted, structured list), preferences jsonb, updated_at |
+| R1 | `beauty_profile_note` | id, customer_id, booking_id, author_professional_id, text, status (`SUGGESTED`, `APPROVED`, `REJECTED`) |
+| R1 | `kit` | serial (PK), batch, expires_on, issued_to_professional_id, issued_at, used_on_booking_id (unique), used_at |
+| R1 | `service.rebook_interval_days` | New column |
+| R2 | `membership`, `membership_period` | customer_id, plan_id, rzp_subscription_id, status; period_start, period_end, amount_paise |
+| R2 | `credit_grant` | id, customer_id, source (`PACKAGE`, `GIFT_CARD`, `REFUND`, `REFERRAL`), amount_paise, expires_at. Balances come from the ledger (04 §14). |
+| R2 | `package`, `package_redemption` | package definition; redemption per booking |
+| R2 | `booking_assignment` | id, booking_id, professional_id, block_id, status, start_otp_hash, completed_at |
+| R2 | `price_adjustment` | city_id, slot_band, service_id?, delta_paise or basis points, effective_from, effective_to |
+| R3 | `allocation_prediction` | offer_id, model_version, features jsonb, predicted scores (for shadow mode and A/B testing) |

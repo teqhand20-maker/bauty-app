@@ -1,6 +1,6 @@
 # Trust and safety design
 
-**Version:** 1.2 draft · **Date:** 2027-01-01 (safety exit added) · **Modules:** `professional`, `trust`, `identity`, `review`
+**Version:** 1.3 draft · **Date:** 2027-01-02 (safety exit; roadmap rules added) · **Modules:** `professional`, `trust`, `identity`, `review`
 
 ## 1. Why this is a first-class concern
 
@@ -192,3 +192,17 @@ Every safety exit and every SOS creates a `safety_case`. It is a kind of inciden
 - Share of jobs started with a verified OTP (target 100%; overrides need ops approval).
 - Verification funnel conversion and time to activate.
 - Reliability score distribution, and the suspension rate.
+
+## 10. Planned extensions (roadmap)
+
+Not in the MVP. Detail: [11 Product roadmap](11-product-roadmap.md).
+
+| Release | Extension | Trust and safety rules |
+|---|---|---|
+| R1 | Beauty profile ([11 §3.1](11-product-roadmap.md)) | Allergy and sensitivity data is health-related: explicit consent (purpose `ALLERGY_DATA`), field-level encryption, kept out of analytics. The professional sees it read-only from ASSIGNED to completion + 2 h, the same window as the address (§8). Allergies appear as a warning banner on the job. |
+| R1 | Sealed hygiene kit check ([11 §3.3](11-product-roadmap.md)) | The professional scans a single-use kit QR right after the start code (§4.2). Each kit can be used once. If the scan fails, the job can still start but the booking is flagged for ops. |
+| R2 | Group bookings | A safety exit ends **only the reporter's assignment**. Ops then decide whether to end the rest of the booking. The other professionals are told neutrally, as in §4.5. The safety case covers the whole booking. |
+| R3 | AI support assistant | **Never handles safety topics.** Any safety keyword, SOS or safety-exit booking hands over straight to a person. It cannot change booking state on a safety exit, approve refunds, waive fees or see safety cases. |
+| R3 | Ops assistant | Can summarise and draft, but **has no access to safety cases** for money decisions (D17). A person approves every action. |
+| R3 | Fraud detection | Scores go to human review; nothing is banned automatically. Reviewed for bias. Replaces the fixed rules in §6 only after it beats them on labelled cases. |
+| R3 | Photo-based skin and hair analysis | Separate explicit consent (purpose `PHOTOS`); photos deleted after analysis unless the customer saves them; no medical or dermatological claims (CONFIRM WITH COUNSEL). |

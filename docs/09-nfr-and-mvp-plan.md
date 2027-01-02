@@ -1,6 +1,6 @@
 # Non-functional requirements and MVP plan
 
-**Version:** 1.3 draft · **Date:** 2027-01-02 (deferred items mapped to the roadmap)
+**Version:** 1.4 draft · **Date:** 2027-01-02 (roadmap decisions D20–D25)
 
 ## 1. Non-functional requirements
 
@@ -63,7 +63,7 @@ The plan is **indicative**. It assumes a team of roughly 2 backend, 2 mobile, 1 
 | Customer app | OTP login, catalogue and search, address with serviceability, slot booking (best available + choice of professional), Razorpay payment, coupons (platform-funded), tracking, OTP to start, masked calls, SOS, safety exit ("I feel unsafe"), cancel and reschedule, ratings, help through the support desk, English + 1 language |
 | Professional app | Onboarding with KYC, BGV and bank, schedule and leave, job offers, navigation deep link, en route / arrive / start / complete, earnings and statements, ratings, SOS, safety exit |
 | Admin | City, zone and catalogue setup, price books and commission, professional verification queue, booking console with reassign / cancel / refund, refunds with four-eyes approval, reconciliation exceptions, incident queue, restricted safety case queue with manager money decision, coupons, core reports, RBAC, audit log |
-| Backend | Everything in 03, 04 (no cash), 05, 06 and 07 at MVP level |
+| Backend | Everything in 03, 04 (no cash), 05, 06 and 07 at MVP level, plus the roadmap data hooks in 06 §8 |
 | Ops | Staffed SOS response and allocation monitoring during all service hours |
 
 ### Deferred
@@ -118,3 +118,9 @@ The plan is **indicative**. It assumes a team of roughly 2 backend, 2 mobile, 1 
 | D17 | How fast must the refund and payment be decided after a safety exit? | Within 2 working days | 04 §5.1, 05 §4.5 |
 | D18 | How long are safety case records kept? | 8 years after the case closes (CONFIRM WITH COUNSEL) | 05 §7.1, 08 §7 |
 | D19 | Can safety calls be recorded? | Only after telling the person (CONFIRM WITH COUNSEL) | 05 §7.1 |
+| D20 | Order of R3 (AI) and R4 (salons) | R3 first; salons in parallel if they fit the remaining capacity | 11 §7 |
+| D21 | Data warehouse | Redshift Serverless (AWS ap-south-1) | 08 §10 |
+| D22 | Hire an ML or data engineer for R3 | Yes, from month 5 after launch | 11 §5 |
+| D23 | Membership price and benefits | Set from R1 data | 11 §4.1 |
+| D24 | Package and gift card expiry and breakage policy | 12 months (CONFIRM WITH CA / COUNSEL) | 04 §14 |
+| D25 | Hygiene kit supply (links to D12) | Platform supplies sealed kits at cost, deducted from earnings | 04 §14, 05 §10 |

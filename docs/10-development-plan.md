@@ -1,6 +1,6 @@
 # Development plan
 
-**Version:** 1.2 draft · **Date:** 2027-01-02 (post-launch roadmap linked) · **Scope:** Phase 0 (foundations) and Phase 1 (MVP soft launch) from [09](09-nfr-and-mvp-plan.md). Phases 2 and 3 are summarised in §13.
+**Version:** 1.3 draft · **Date:** 2027-01-02 (roadmap linked; data hooks added) · **Scope:** Phase 0 (foundations) and Phase 1 (MVP soft launch) from [09](09-nfr-and-mvp-plan.md). Phases 2 and 3 are summarised in §13.
 
 ## 1. Planning assumptions
 
@@ -111,13 +111,14 @@ docs/                 This documentation
 
 ### Sprint 1 (02-01 → 02-12): Identity, catalogue, geography
 - OTP login with rate limits, JWT and refresh rotation, device registry, RBAC base.
+- Consent records per purpose (06 §8).
 - Catalogue, categories, city price books; admin CRUD for these.
 - Cities and service zones (PostGIS), zone drawing in admin, serviceability API.
 - Customer app: login, address with map pin and serviceability, catalogue browse.
 
 ### Sprint 2 (02-15 → 02-26): Scheduling and professional onboarding
 - Weekly schedule, leave, `professional_block` with the exclusion constraint, and availability computation.
-- Slot search API with travel estimates ([03 §3.3](03-booking-and-scheduling.md)).
+- Slot search API with travel estimates ([03 §3.3](03-booking-and-scheduling.md)), including the `slot_search_no_availability` event.
 - Professional onboarding flow: profile, skills, home base; KYC vendor integration (DigiLocker, PAN, penny drop).
 - Admin verification queue.
 - Pro app: onboarding screens, schedule management.
@@ -140,7 +141,8 @@ docs/                 This documentation
 
 ### Sprint 5 (03-29 → 04-09): Money completeness and admin → **M3**
 - Route transfers with holds, release after the dispute window, reversals.
-- Cancellation, reschedule and refund flows with policy snapshot and fee preview; refund approval (four-eyes).
+- Cancellation, reschedule and refund flows with policy snapshot and fee preview, and a fixed list of cancellation reasons; refund approval (four-eyes).
+- Support desk ticket categories configured.
 - Restricted safety case screen in admin (call script, append-only entries, manager money decision with approver) and the decision-driven refund and transfer job (04 §5.1).
 - Daily reconciliation job and exceptions queue.
 - Coupons (platform-funded), reviews (double-blind), reliability score.
@@ -176,7 +178,8 @@ Estimates are in **person-weeks**, with an expected accuracy of ±30% at this st
 | E13 Admin RBAC, audit, booking console, reports | 2.0 | — | 2.5 | 01 §4.3 |
 | E14 Live tracking (real-time) | 1.0 | 1.5 | 0.5 | 07 §4 |
 | E15 Hardening, store release, launch | 2.0 | 1.5 | 0.5 | 09 §4 |
-| **Total** | **32.0** | **23.5** | **13.5** | |
+| E16 Roadmap data hooks (no-availability events, cancellation reasons, consent purposes, ticket categories) | 0.5 | 0.5 | — | 06 §8, 11 §6 |
+| **Total** | **32.5** | **24.0** | **13.5** | |
 
 QA and DevOps effort are planned separately: QA works one sprint behind on regression and end-to-end tests, and DevOps work is mostly in Sprint 0, Sprint 5 and Sprint 6.
 
@@ -184,8 +187,8 @@ QA and DevOps effort are planned separately: QA works one sprint behind on regre
 
 | Role | Capacity (pw) | Estimate (pw) | Gap |
 |---|---|---|---|
-| Backend (2) | 24 | 32.0 | **−8: over-committed** |
-| Mobile (2) | 24 (≈19 after Sprint 0 setup and design waits) | 23.5 | **−4.5: tight** |
+| Backend (2) | 24 | 32.5 | **−8.5: over-committed** |
+| Mobile (2) | 24 (≈19 after Sprint 0 setup and design waits) | 24.0 | **−5: tight** |
 | Admin FE (1) | 12 | 13.5 | −1.5 |
 
 **Options (DECISION NEEDED):**

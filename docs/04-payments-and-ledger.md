@@ -1,6 +1,6 @@
 # Payments, ledger and payouts design
 
-**Version:** 1.2 draft · **Date:** 2027-01-01 (safety exit money handling) · **Modules:** `payment`, `ledger`, `pricing`
+**Version:** 1.3 draft · **Date:** 2027-01-02 (roadmap R2 money changes) · **Modules:** `payment`, `ledger`, `pricing`
 
 > Tax and regulatory statements here are engineering assumptions. Everything marked **CONFIRM WITH CA / COUNSEL** needs a professional opinion before go-live. Razorpay API details must be checked against Razorpay's current Route documentation during implementation.
 
@@ -230,3 +230,34 @@ Financial records (ledger, invoices, payment metadata) are kept **8 years** (CON
 - Store card numbers, CVV or UPI PINs. Checkout is fully Razorpay-hosted or SDK-based, which keeps the platform out of PCI DSS scope beyond SAQ-A.
 - Trust amounts or payment status sent by the client app.
 - Mark a booking paid from the Checkout success callback alone. Use it only as a hint to poll; the webhook or API fetch is the truth.
+
+## 14. Planned extensions (roadmap R2)
+
+Not in the MVP. Each needs its own design review and a CA opinion before build. Detail: [11 §4](11-product-roadmap.md).
+
+**New accounts**
+
+| Code | Meaning |
+|---|---|
+| `CUSTOMER_CREDIT:{customer}` | Prepaid value held for a customer: packages, gift cards, wallet refunds, referral credit (liability) |
+| `MEMBERSHIP_DEFERRED_REVENUE` | Membership fees received, not yet earned (liability) |
+| `MEMBERSHIP_REVENUE` | Membership fees earned, recognised month by month |
+| `BREAKAGE_REVENUE` | Expired credit, recognised under the expiry policy (D24) |
+
+**Postings**
+
+| Event | Debit | Credit |
+|---|---|---|
+| Membership paid (yearly, ₹1,200) | `RZP_CLEARING` 1,200 | `MEMBERSHIP_DEFERRED_REVENUE` 1,200 |
+| Month end, recognition | `MEMBERSHIP_DEFERRED_REVENUE` 100 | `MEMBERSHIP_REVENUE` 100 |
+| Package or gift card bought | `RZP_CLEARING` | `CUSTOMER_CREDIT` |
+| Session paid from credit | `CUSTOMER_CREDIT` | `CUSTOMER_PREPAID` (then the normal completion postings in §4.4) |
+| Credit expires | `CUSTOMER_CREDIT` | `BREAKAGE_REVENUE` |
+
+**Other money changes**
+- **Memberships:** Razorpay Subscriptions with UPI Autopay and card e-mandates. RBI e-mandate rules apply (pre-debit notices, limits).
+- **Packages:** the professional's share is funded **when each session completes**, never at purchase. So Route transfers are created per session, as today.
+- **Group bookings:** one Route transfer per `booking_assignment`, each held and released on its own.
+- **Instant payout for professionals:** Razorpay on-demand settlement or a payout partner, for a fee. Confirm availability and regulatory fit.
+- **Hygiene kits (D25):** kit cost is posted to `PRO_RECEIVABLE` and netted from the next transfer (§8).
+- **Tax (CONFIRM WITH CA):** GST timing for subscriptions, gift vouchers and prepaid packages.

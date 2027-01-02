@@ -199,7 +199,9 @@ R3 also needs about 12 person-weeks from the ML or data engineer, not shown abov
 
 Mobile has room in every release with 2 engineers. Admin is tight in R2 (6.5 of about 9.6).
 
-## 8. Changes to existing designs (to make before each release starts)
+## 8. Changes to existing designs
+
+These are now written into each document's "Planned extensions" section: [03 §12](03-booking-and-scheduling.md), [04 §14](04-payments-and-ledger.md), [05 §10](05-trust-and-safety.md), [06 §8–9](06-data-model-and-api.md), [07 §2 and §7](07-integrations-async-realtime.md), [08 §10](08-infrastructure-and-operations.md). Each still needs a full design review before its release starts.
 
 | Release | Document | Change |
 |---|---|---|
