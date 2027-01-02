@@ -1,6 +1,6 @@
 # Development plan
 
-**Version:** 1.1 draft · **Date:** 2027-01-01 (safety exit added) · **Scope:** Phase 0 (foundations) and Phase 1 (MVP soft launch) from [09](09-nfr-and-mvp-plan.md). Phases 2 and 3 are summarised in §13.
+**Version:** 1.2 draft · **Date:** 2027-01-02 (post-launch roadmap linked) · **Scope:** Phase 0 (foundations) and Phase 1 (MVP soft launch) from [09](09-nfr-and-mvp-plan.md). Phases 2 and 3 are summarised in §13.
 
 ## 1. Planning assumptions
 
@@ -296,8 +296,13 @@ The weekly status report covers: milestone status (on track, at risk, late), pro
 
 | Phase | Window (indicative) | Focus |
 |---|---|---|
-| Stabilise | 4 weeks after launch | Bug fixes, tuning buffers and scoring weights, ops tooling, cost review |
-| Phase 2 | about 10 weeks | More cities, multi-professional jobs, wallet and referrals, Hindi and a regional language, warehouse groundwork |
-| Phase 3 | about 12 weeks | Salon partners, smart allocation, memberships, recommendations |
+The post-launch plan is in [11 Product roadmap](11-product-roadmap.md). It replaces the earlier Phase 2 and Phase 3 outline.
 
-Each phase starts with its own design update to the relevant documents (03–08) and a refreshed version of this plan.
+| Release | Window (indicative) | Focus |
+|---|---|---|
+| Stabilise + R1 Launch+ | Weeks 1–8 after launch | Bug fixes, tuning buffers and scoring weights, ops tooling, cost review; beauty profile, rebooking reminders, hygiene kit check, booking over WhatsApp, one more language |
+| R2 Growth | Months 3–6 | Memberships, packages and gift cards, grouping nearby jobs, off-peak pricing, group bookings, tools for professionals, experiments and warehouse, new cities |
+| R3 Intelligence | Months 6–12, gated by data | Smart allocation, demand forecasting, AI support and ops assistants, fraud detection, photo analysis, AR try-on |
+| R4 Salons | After or alongside R3 (D20) | Salon partners |
+
+Each release starts with its own design update to the relevant documents (03–08, see [11 §8](11-product-roadmap.md)) and a refreshed version of this plan.

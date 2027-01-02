@@ -211,12 +211,13 @@ The platform runs in a single AWS region, **ap-south-1 (Mumbai)**, across three 
 
 ## 12. Future enhancements (post-MVP)
 
-- Salon partner onboarding (in-salon bookings: a different capacity model, see 03 §9).
-- Smart allocation (scored, ML-assisted) and dynamic pricing.
-- Memberships and recurring appointments.
-- AI recommendations, once enough booking history exists.
-- A warehouse (Redshift Serverless or BigQuery) for advanced analytics.
-- International expansion, which brings multi-currency, other payment gateways and data residency review.
+The full plan, with effort, data gates and decisions, is in [11 Product roadmap](11-product-roadmap.md).
+
+- **R1 Launch+:** beauty profile, rebooking reminders, sealed hygiene kit check, booking over WhatsApp, one more language.
+- **R2 Growth:** memberships, packages and gift cards, grouping nearby jobs, off-peak pricing, group bookings, tools for professionals, experiments and a data warehouse.
+- **R3 Intelligence:** smart allocation, demand forecasting, AI support and ops assistants, fraud detection, photo analysis, AR try-on. No AI ever handles safety cases or approves money.
+- **R4:** salon partners (in-salon bookings, a different capacity model, see 03 §9).
+- **Later:** recurring appointments; international expansion, which brings multi-currency, other payment gateways and data residency review.
 
 ## 13. Architecture decisions (summary)
 

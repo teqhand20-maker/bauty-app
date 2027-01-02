@@ -1,6 +1,6 @@
 # Non-functional requirements and MVP plan
 
-**Version:** 1.2 draft · **Date:** 2027-01-01 (safety exit decisions added)
+**Version:** 1.3 draft · **Date:** 2027-01-02 (deferred items mapped to the roadmap)
 
 ## 1. Non-functional requirements
 
@@ -72,12 +72,12 @@ The plan is **indicative**. It assumes a team of roughly 2 backend, 2 mobile, 1 
 |---|---|---|
 | Cash on service | 2 or never | Fraud and receivables risk (04 §11) |
 | Multi-professional jobs (bridal or group) | 2 | Allocation complexity |
-| Wallet and credits, referral programme | 2 | Ledger extension, abuse controls |
-| Memberships and subscriptions | 3 | Needs retention data first |
+| Wallet and credits, referral programme | R2 ([11 §4.2](11-product-roadmap.md)) | Ledger extension, abuse controls |
+| Memberships and subscriptions | R2 ([11 §4.1](11-product-roadmap.md)), moved earlier | Main lever for repeat bookings; pricing set from R1 data |
 | Recurring appointments | 3 | Allocation over long horizons |
-| Salon partners | 3 | Different capacity model (03 §9) |
-| Smart (ML) allocation, dynamic pricing | 3 | Needs history; the rule-based score covers the MVP |
-| AI recommendations | 3+ | Needs data volume |
+| Salon partners | R4 ([11](11-product-roadmap.md)) | Different capacity model (03 §9) |
+| Smart (ML) allocation; off-peak pricing (no surge) | R3 / R2 ([11](11-product-roadmap.md)) | Needs history; the rule-based score covers the MVP |
+| AI recommendations, support assistant, photo analysis, try-on | R3 ([11 §5](11-product-roadmap.md)) | Needs data volume and consent |
 | Product and kit sales to professionals | 2 (if needed) | Depends on business decision |
 | Warehouse and advanced analytics | 2–3 | Replica + PostHog cover the MVP |
 

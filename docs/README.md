@@ -14,6 +14,7 @@ On-demand beauty and salon services marketplace (India). This folder holds the a
 | 08 | [Infrastructure, security and operations](08-infrastructure-and-operations.md) | AWS layout, environments, CI/CD, observability, backup and DR, data protection. |
 | 09 | [Non-functional requirements and MVP plan](09-nfr-and-mvp-plan.md) | Targets, phases, MVP scope, open business decisions. |
 | 10 | [Development plan](10-development-plan.md) | Team, repo layout, branching, sprints, estimates and capacity, dependencies, testing, risks. |
+| 11 | [Product roadmap](11-product-roadmap.md) | Post-MVP releases R1–R4: features, data gates, effort and capacity, decisions D20–D25. |
 
 ## Status
 
@@ -21,5 +22,5 @@ Documents are drafts. 01 and 03–10 were updated on **2027-01-01** to add the s
 
 ## Suggested reading order
 
-- **Client and business stakeholders:** 01, then 09, then 05.
+- **Client and business stakeholders:** 01, then 09, 05 and 11.
 - **Engineering:** 01, then 03, 04, 06, 07 and 08.
